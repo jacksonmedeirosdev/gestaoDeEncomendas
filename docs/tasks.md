@@ -209,6 +209,13 @@ Fase 3: Fluxo em lote (T22 a T26)
         [x] Antes de confirmar, nenhuma encomenda nem notificação é criada
         [x] Depois de confirmar, as encomendas aparecem como pendente para os moradores certos
         [x] O lote é limpo e libera as fotos da memória
+Refinamento da Fase 3 — associação do morador após a leitura
+    ◦ [x] Associar campos extraídos pela IA à lista de moradores cadastrados, usando nome, bloco/torre e apartamento.
+    ◦ [x] Marcar como revisão quando não houver associação segura, mesmo com alta confiança de leitura do texto.
+    ◦ [x] Só marcar como lido quando houver morador associado com confiança suficiente.
+    ◦ [x] Informar quando o morador não for encontrado com segurança e permitir seleção manual.
+    ◦ [x] Testar associação de morador cadastrado e nome ausente do cadastro.
+    ◦ [ ] Validar manualmente a associação e a mensagem na tela de recebimento.
 Fase 4: Notificações e entrega (T27 a T32)
 [ ] T27: Serviço de notificações
     ◦ Entregáveis: notificationService e fatia notifications; uma notificação agrupada por morador, disparada na confirmação do lote (T26).

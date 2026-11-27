@@ -20,6 +20,21 @@ describe('parseLabel', () => {
     expect(result.nome).toContain('Sônia Ribeiro')
   })
 
+  it('extrai torre e apartamento da etiqueta', () => {
+    const result = parseLabel(
+      'Destinatário: Ana Souza\nTorre Norte\nApartamento 101',
+    )
+    expect(result.torre).toBe('NORTE')
+    expect(result.bloco).toBeUndefined()
+    expect(result.apartamento).toBe('101')
+  })
+
+  it('extrai apartamento em endereço compacto de torre', () => {
+    const result = parseLabel('Para: Ana Souza\nTorre B - 202')
+    expect(result.torre).toBe('B')
+    expect(result.apartamento).toBe('202')
+  })
+
   it('retorna objeto vazio sem dados úteis', () => {
     expect(parseLabel('nota sem endereço')).toEqual({})
   })

@@ -8,6 +8,7 @@ export type ScanItemStatus =
 export interface ExtractedLabelFields {
   nome?: string
   bloco?: string
+  torre?: string
   apartamento?: string
   cep?: string
   transportadora?: string

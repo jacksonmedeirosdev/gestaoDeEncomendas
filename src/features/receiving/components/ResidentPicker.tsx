@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Input } from '../../../components/ui/Input'
-import type { Resident } from '../../../types'
+import { getResidentLocation, type Resident } from '../../../types'
 
 interface ResidentPickerProps {
   residents: Resident[]
@@ -13,7 +13,7 @@ export function ResidentPicker({ residents, value, onChange }: ResidentPickerPro
   const matches = useMemo(() => {
     const normalized = search.toLowerCase()
     return residents.filter((resident) =>
-      `${resident.nomeCompleto} ${resident.bloco} ${resident.apartamento}`
+      `${resident.nomeCompleto} ${getResidentLocation(resident).value} ${resident.apartamento}`
         .toLowerCase()
         .includes(normalized),
     )
@@ -25,7 +25,7 @@ export function ResidentPicker({ residents, value, onChange }: ResidentPickerPro
         label="Buscar morador"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder="Nome, bloco ou apartamento"
+        placeholder="Nome, bloco/torre ou apartamento"
       />
       <label className="block text-sm font-semibold text-text" htmlFor="resident-picker">Morador</label>
       <select
@@ -35,11 +35,15 @@ export function ResidentPicker({ residents, value, onChange }: ResidentPickerPro
         className="min-h-11 w-full rounded-lg border border-spidey-mist bg-surface px-3 text-text"
       >
         <option value="">Selecione um morador</option>
-        {matches.map((resident) => (
+        {matches.map((resident) => {
+          const location = getResidentLocation(resident)
+          const locationLabel = location.type === 'torre' ? 'Torre' : 'Bloco'
+          return (
           <option key={resident.id} value={resident.id}>
-            {resident.nomeCompleto} - Bloco {resident.bloco}, apt. {resident.apartamento}
+            {resident.nomeCompleto} - {locationLabel} {location.value}, apt. {resident.apartamento}
           </option>
-        ))}
+          )
+        })}
       </select>
     </div>
   )

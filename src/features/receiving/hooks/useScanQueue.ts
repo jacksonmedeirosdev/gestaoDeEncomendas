@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useAppStore } from '../../../store/appStore'
+import { logger } from '../../../errors/logger'
 import type { ScanItem } from '../../../types'
 import { TesseractReader } from '../services/tesseractReader'
 import { AiReader } from '../services/aiReader'
 import { FallbackReader } from '../services/fallbackReader'
 import { ScanQueue, type QueueItem } from '../services/scanQueue'
+import { getScanItemStatus } from '../lib/scanStatus'
 
 export function useScanQueue(concurrency = 3) {
   const updateScanItem = useAppStore((state) => state.updateScanItem)
@@ -22,17 +24,14 @@ export function useScanQueue(concurrency = 3) {
         },
         onItemSuccess: (itemId, result) => {
           updateScanItem(itemId, {
-            status: result.confidence >= 0.85
-              ? 'lido'
-              : result.confidence >= 0.6
-                ? 'revisao'
-                : 'revisao',
+            status: getScanItemStatus(result),
             result,
             residentIdSelecionado: result.residentIdSugerido,
             errorMessage: undefined,
           })
         },
         onItemError: (itemId, error) => {
+          logger.error(error)
           updateScanItem(itemId, {
             status: 'erro',
             errorMessage: error.message,

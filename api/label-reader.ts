@@ -7,16 +7,13 @@ const resultSchema = z.object({
   camposExtraidos: z.object({
     nome: z.string().optional(),
     bloco: z.string().optional(),
+    torre: z.string().optional(),
     apartamento: z.string().optional(),
     cep: z.string().optional(),
     transportadora: z.string().optional(),
     trackingCode: z.string().optional(),
   }),
-  residentIdSugerido: z.string().optional(),
   confidence: z.number().min(0).max(1),
-  candidatosAlternativos: z.array(
-    z.object({ residentId: z.string(), score: z.number().min(0).max(1) }),
-  ),
 })
 
 export default async function handler(request: Request): Promise<Response> {
@@ -34,7 +31,7 @@ export default async function handler(request: Request): Promise<Response> {
     }
 
     const modelName =
-      process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash-lite'
+      process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite'
     const generated = await generateObject({
       model: google(modelName),
       schema: resultSchema,
@@ -44,7 +41,7 @@ export default async function handler(request: Request): Promise<Response> {
           content: [
             {
               type: 'text',
-              text: 'Leia esta etiqueta de encomenda e extraia somente dados do destinatário. Ignore dados do remetente.',
+              text: 'Leia esta etiqueta e extraia somente o texto e os campos do destinatário. Ignore dados do remetente. Não tente associar o nome a um cadastro de moradores.',
             },
             { type: 'image', image: body.image },
           ],
@@ -56,7 +53,9 @@ export default async function handler(request: Request): Promise<Response> {
       headers: { 'Content-Type': 'application/json' },
     })
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Falha no provedor'
+    const message = (error instanceof Error ? error.message : 'Falha no provedor')
+      .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[REDACTED]')
+    console.error('[LABEL_READER_API_FAILED]', message)
     if (message.includes('429') || message.toLowerCase().includes('rate')) {
       return new Response(JSON.stringify({ message: 'Limite excedido' }), {
         status: 429,

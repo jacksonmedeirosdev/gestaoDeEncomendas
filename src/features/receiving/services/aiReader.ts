@@ -1,5 +1,8 @@
 import { AppError } from '../../../errors/AppError'
+import { seedResidents } from '../../../data/seed'
 import type { ScanResult } from '../../../types'
+import { matchResident } from '../lib/matchResident'
+import { parseLabel } from '../lib/parseLabel'
 import type { LabelReader } from './labelReader'
 
 export class AiReader implements LabelReader {
@@ -28,7 +31,23 @@ export class AiReader implements LabelReader {
         }
         throw new AppError('OCR_FAILED', `Endpoint retornou ${response.status}`)
       }
-      return (await response.json()) as ScanResult
+      const extracted = (await response.json()) as Pick<
+        ScanResult,
+        'rawText' | 'camposExtraidos' | 'confidence'
+      >
+      const camposExtraidos = {
+        ...parseLabel(extracted.rawText),
+        ...extracted.camposExtraidos,
+      }
+      const match = matchResident(camposExtraidos, seedResidents)
+
+      return {
+        rawText: extracted.rawText,
+        camposExtraidos,
+        residentIdSugerido: match.residentIdSugerido,
+        confidence: Math.min(1, (extracted.confidence + match.confidence) / 2),
+        candidatosAlternativos: match.candidatosAlternativos,
+      }
     } catch (error) {
       if (error instanceof AppError) throw error
       if (error instanceof DOMException && error.name === 'AbortError') {

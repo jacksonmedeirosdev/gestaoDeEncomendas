@@ -24,11 +24,20 @@ export function parseLabel(rawText: string): ExtractedLabelFields {
   }
 
   const fields: ExtractedLabelFields = {}
-  const blocoMatch = destinationText.match(/\bbloco\s*(?::|-)?\s*([A-ZÀ-ÖØ-Þ0-9]+)/i)
-  if (blocoMatch) fields.bloco = blocoMatch[1].toUpperCase()
+  const locationMatch = destinationText.match(
+    /\b(bloco|torre)\s*(?::|-)?\s*([A-ZÀ-ÖØ-Þ0-9]+)/i,
+  )
+  if (locationMatch) {
+    const locationValue = locationMatch[2].toUpperCase()
+    if (locationMatch[1].toLowerCase() === 'torre') {
+      fields.torre = locationValue
+    } else {
+      fields.bloco = locationValue
+    }
+  }
 
   const aptoMatch = destinationText.match(/\b(?:apartamento|apto\.?|apt\.?|ap\.?)\s*(?::|-)?\s*([0-9]{1,5})/i)
-  const inlineAptoMatch = destinationText.match(/bloco\s*[A-Z0-9]+\s*[-]\s*(\d{1,5})/i)
+  const inlineAptoMatch = destinationText.match(/\b(?:bloco|torre)\s*[A-Z0-9]+\s*[-]\s*(\d{1,5})/i)
   if (aptoMatch) fields.apartamento = aptoMatch[1]
   else if (inlineAptoMatch) fields.apartamento = inlineAptoMatch[1]
 
@@ -49,7 +58,7 @@ export function parseLabel(rawText: string): ExtractedLabelFields {
     fields.nome = markerOnly
       ? destinationLines.find((line) =>
         /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ .'-]{3,}$/.test(line) &&
-        !/\b(?:bloco|apartamento|apto|apt|cep|destinatário|destinatario|para|nome)\b/i.test(line),
+        !/\b(?:bloco|torre|apartamento|apto|apt|cep|destinatário|destinatario|para|nome)\b/i.test(line),
       )
       : extractedName
   }

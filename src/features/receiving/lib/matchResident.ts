@@ -1,4 +1,4 @@
-import type { Resident, ResidentCandidate } from '../../../types'
+import { getResidentLocation, type Resident, type ResidentCandidate } from '../../../types'
 import type { ExtractedLabelFields } from '../../../types'
 
 export interface ResidentMatch {
@@ -59,8 +59,10 @@ export function matchResident(
   const candidates = residents.map((resident) => {
     const names = [resident.nomeCompleto, ...(resident.variacoesNome ?? [])]
     let score = Math.max(...names.map((name) => nameSimilarity(fields.nome ?? '', name)))
+    const labelLocation = fields.bloco ?? fields.torre
+    const residentLocation = getResidentLocation(resident).value
 
-    if (fields.bloco && normalizeResidentName(fields.bloco) === normalizeResidentName(resident.bloco)) {
+    if (labelLocation && normalizeResidentName(labelLocation) === normalizeResidentName(residentLocation)) {
       score = Math.min(1, score + 0.08)
     }
     if (
@@ -76,15 +78,18 @@ export function matchResident(
   candidates.sort((left, right) => {
     const leftResident = residents.find((resident) => resident.id === left.residentId)
     const rightResident = residents.find((resident) => resident.id === right.residentId)
+    const labelLocation = fields.bloco ?? fields.torre
     const leftExact =
-      Boolean(fields.bloco) &&
+      Boolean(labelLocation) &&
       Boolean(fields.apartamento) &&
-      normalizeResidentName(fields.bloco ?? '') === normalizeResidentName(leftResident?.bloco ?? '') &&
+      normalizeResidentName(labelLocation ?? '') ===
+        normalizeResidentName(leftResident ? getResidentLocation(leftResident).value : '') &&
       fields.apartamento === leftResident?.apartamento
     const rightExact =
-      Boolean(fields.bloco) &&
+      Boolean(labelLocation) &&
       Boolean(fields.apartamento) &&
-      normalizeResidentName(fields.bloco ?? '') === normalizeResidentName(rightResident?.bloco ?? '') &&
+      normalizeResidentName(labelLocation ?? '') ===
+        normalizeResidentName(rightResident ? getResidentLocation(rightResident).value : '') &&
       fields.apartamento === rightResident?.apartamento
     if (leftExact !== rightExact) return leftExact ? -1 : 1
     return right.score - left.score
@@ -95,11 +100,13 @@ export function matchResident(
   if (!top) return { confidence: 0, candidatosAlternativos: [] }
 
   const topResident = residents.find((resident) => resident.id === top.residentId)
+  const labelLocation = fields.bloco ?? fields.torre
   const addressUnambiguouslyMatchesTop =
     Boolean(topResident) &&
-    Boolean(fields.bloco) &&
+    Boolean(labelLocation) &&
     Boolean(fields.apartamento) &&
-    normalizeResidentName(fields.bloco ?? '') === normalizeResidentName(topResident?.bloco ?? '') &&
+    normalizeResidentName(labelLocation ?? '') ===
+      normalizeResidentName(topResident ? getResidentLocation(topResident).value : '') &&
     fields.apartamento === topResident?.apartamento
   const conflict =
     Boolean(top.residentId) &&

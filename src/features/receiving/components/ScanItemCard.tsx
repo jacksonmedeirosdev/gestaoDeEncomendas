@@ -1,6 +1,6 @@
 import { Button } from '../../../components/ui/Button'
 import { StatusBadge } from '../../../components/ui/StatusBadge'
-import type { Resident, ScanItem } from '../../../types'
+import { getResidentLocation, type Resident, type ScanItem } from '../../../types'
 import { ResidentPicker } from './ResidentPicker'
 
 interface ScanItemCardProps {
@@ -23,6 +23,9 @@ export function ScanItemCard({
   const suggested = residents.find(
     (resident) => resident.id === item.result?.residentIdSugerido,
   )
+  const suggestedLocation = suggested
+    ? getResidentLocation(suggested)
+    : undefined
 
   return (
     <article className="space-y-3 rounded-xl border border-spidey-mist bg-surface p-4">
@@ -46,11 +49,18 @@ export function ScanItemCard({
           </div>
           {suggested && (
             <p className="text-sm text-text">
-              Sugestão: <strong>{suggested.nomeCompleto}</strong>, bloco {suggested.bloco}, apt. {suggested.apartamento}
+              Sugestão: <strong>{suggested.nomeCompleto}</strong>,{' '}
+              {suggestedLocation?.type === 'torre' ? 'torre' : 'bloco'}{' '}
+              {suggestedLocation?.value}, apt. {suggested.apartamento}
             </p>
           )}
           {item.result && (
             <p className="text-sm text-text">Confiança: {Math.round(item.result.confidence * 100)}%</p>
+          )}
+          {item.result && !item.residentIdSelecionado && (
+            <p role="status" className="text-sm font-semibold text-status-review">
+              Morador não encontrado com segurança na lista. Selecione-o manualmente.
+            </p>
           )}
           {item.errorMessage && (
             <p role="alert" className="text-sm font-semibold text-status-error">{item.errorMessage}</p>

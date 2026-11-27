@@ -6,6 +6,41 @@ afterEach(() => {
 })
 
 describe('AiReader', () => {
+  it('associa a leitura ao morador cadastrado usando os campos da etiqueta', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () =>
+      new Response(JSON.stringify({
+        rawText: 'Destinatário: Ana Souza\nTorre A\nApartamento 101',
+        camposExtraidos: { nome: 'Ana Souza' },
+        confidence: 0.98,
+      }), { status: 200 }),
+    ))
+
+    const result = await new AiReader('/api/teste').read('imagem')
+
+    expect(result.camposExtraidos.torre).toBe('A')
+    expect(result.residentIdSugerido).toBe('resident-1')
+    expect(result.confidence).toBeGreaterThanOrEqual(0.85)
+  })
+
+  it('não associa automaticamente um nome ausente do cadastro', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () =>
+      new Response(JSON.stringify({
+        rawText: 'Destinatário: Pessoa Desconhecida\nBloco X\nApartamento 999',
+        camposExtraidos: {
+          nome: 'Pessoa Desconhecida',
+          bloco: 'X',
+          apartamento: '999',
+        },
+        confidence: 0.98,
+      }), { status: 200 }),
+    ))
+
+    const result = await new AiReader('/api/teste').read('imagem')
+
+    expect(result.residentIdSugerido).toBeUndefined()
+    expect(result.confidence).toBeLessThan(0.85)
+  })
+
   it('trata resposta 429 como NETWORK_ERROR', async () => {
     vi.stubGlobal('fetch', vi.fn(async () =>
       new Response(null, { status: 429 }),

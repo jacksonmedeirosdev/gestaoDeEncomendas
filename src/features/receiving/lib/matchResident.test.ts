@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { seedResidents } from '../../../data/seed'
+import type { Resident } from '../../../types'
 import {
   classifyConfidence,
   matchResident,
@@ -31,6 +32,23 @@ describe('matchResident', () => {
       seedResidents,
     )
     expect(match.residentIdSugerido).toBe('resident-7')
+  })
+
+  it('associa morador cadastrado por torre mesmo se a etiqueta disser bloco', () => {
+    const residents: Resident[] = [
+      {
+        id: 'resident-torre',
+        nomeCompleto: 'Ana Souza',
+        torre: 'A',
+        apartamento: '101',
+        telefoneFicticio: '(11) 90000-0001',
+      },
+    ]
+    const match = matchResident(
+      { nome: 'Ana Souza', bloco: 'A', apartamento: '101' },
+      residents,
+    )
+    expect(match.residentIdSugerido).toBe('resident-torre')
   })
 
   it('vai para revisão quando homônimos não são distinguíveis', () => {

@@ -131,7 +131,7 @@ Recomendação: começar com a opção 1 e deixar o store preparado (ações com
 Todos os tipos ficam em src/types/ e nenhum componente define tipos inline. Descrição conceitual (não é código final):
 • UserRole: 'portaria' | 'morador'.
 • User: id, nome, e-mail, perfil, e (se morador) residentId.
-• Resident: id, nome completo, apelidos/variações opcionais, bloco, apartamento, telefone fictício.
+• Resident: id, nome completo, apelidos/variações opcionais, bloco ou torre, apartamento, telefone fictício.
 • PackageStatus: 'pendente' | 'entregue'.
 • Package: id, residentId, status, labelImage, packageImage, texto bruto do OCR, transportadora (opcional), código de rastreio (opcional), receivedAt, deliveredAt (opcional), deliveredTo (opcional), batchId.
 • ScanItemStatus: 'na_fila' | 'lendo' | 'lido' | 'revisao' | 'erro'.

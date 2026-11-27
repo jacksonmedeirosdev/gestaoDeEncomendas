@@ -43,9 +43,9 @@ export const seedResidents: Resident[] = [
   },
   {
     id: 'resident-4',
-    nomeCompleto: 'Diego Santos',
+    nomeCompleto: 'VANESSA CESARIO DE MEDEIROS',
     bloco: 'B',
-    apartamento: '201',
+    apartamento: '604',
     telefoneFicticio: '(11) 90000-0004',
   },
   {

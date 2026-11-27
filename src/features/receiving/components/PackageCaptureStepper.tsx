@@ -11,11 +11,9 @@ export function PackageCaptureStepper() {
   const [labelImage, setLabelImage] = useState<string | null>(null)
   const [packageImage, setPackageImage] = useState<string | null>(null)
   const [processing, setProcessing] = useState(false)
-  const { startBatch, addScanItem, batch } = useAppStore((state) => ({
-    startBatch: state.startBatch,
-    addScanItem: state.addScanItem,
-    batch: state.batch,
-  }))
+  const startBatch = useAppStore((state) => state.startBatch)
+  const addScanItem = useAppStore((state) => state.addScanItem)
+  const batch = useAppStore((state) => state.batch)
   const { enqueue } = useScanQueue(3)
 
   const toPreprocessedDataUrl = async (file: File) => {

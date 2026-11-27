@@ -1,5 +1,5 @@
 import { StatusBadge } from '../../../components/ui/StatusBadge'
-import type { Resident, ScanItem } from '../../../types'
+import { getResidentLocation, type Resident, type ScanItem } from '../../../types'
 
 interface ResidentGroupListProps {
   items: ScanItem[]
@@ -24,7 +24,10 @@ export function ResidentGroupList({
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-bold text-text">Por morador</h2>
-      {groups.map(({ resident, items: residentItems }) => (
+      {groups.map(({ resident, items: residentItems }) => {
+        const location = getResidentLocation(resident)
+        const locationLabel = location.type === 'torre' ? 'Torre' : 'Bloco'
+        return (
         <article
           key={resident.id}
           className="flex items-center justify-between gap-3 rounded-xl border border-spidey-mist bg-surface p-4"
@@ -32,7 +35,7 @@ export function ResidentGroupList({
           <div>
             <p className="font-semibold text-text">{resident.nomeCompleto}</p>
             <p className="text-sm text-text-muted">
-              Bloco {resident.bloco}, apt. {resident.apartamento}
+              {locationLabel} {location.value}, apt. {resident.apartamento}
             </p>
           </div>
           <StatusBadge status="pendente" />
@@ -41,7 +44,8 @@ export function ResidentGroupList({
             {residentItems.length === 1 ? 'pacote' : 'pacotes'}
           </strong>
         </article>
-      ))}
+        )
+      })}
 
       {unassigned.length > 0 && (
         <div className="space-y-2 rounded-xl border border-status-error bg-status-error/10 p-4">
