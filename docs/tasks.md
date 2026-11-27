@@ -179,36 +179,36 @@ Fase 2: Núcleo de leitura (T13 a T21)
         [x] O fallback só é chamado abaixo do limiar de confiança
         [x] Falha de rede, timeout ou limite de uso da camada gratuita (erro 429) gera erro tratado, com nova tentativa espaçada
 Fase 3: Fluxo em lote (T22 a T26)
-[ ] T22: Captura contínua de pacotes
+[x] T22: Captura contínua de pacotes
     ◦ Entregáveis: tela /portaria/receber com PackageCaptureStepper (foto da etiqueta, depois foto do pacote) que envia o item à fila e já libera o próximo.
     ◦ Validações:
-        [ ] Dá para fotografar 10 pacotes em sequência sem esperar a leitura
-        [ ] Só envia à fila quando as duas fotos existirem
-        [ ] É possível refazer uma foto antes de enviar
-[ ] T23: Lista da fila em tempo real
+        [x] Dá para fotografar 10 pacotes em sequência sem esperar a leitura
+        [x] Só envia à fila quando as duas fotos existirem
+        [x] É possível refazer uma foto antes de enviar
+[x] T23: Lista da fila em tempo real
     ◦ Entregáveis: ScanQueueList e ScanItemCard com miniaturas, status (na_fila, lendo, lido, revisao, erro) e morador sugerido.
     ◦ Validações:
-        [ ] O status de cada item muda sozinho, sem recarregar
-        [ ] Os status têm cor e também ícone ou texto
-        [ ] A lista continua fluida com 20 itens
-[ ] T24: Correção e ações no item
+        [x] O status de cada item muda sozinho, sem recarregar
+        [x] Os status têm cor e também ícone ou texto
+        [x] A lista continua fluida com 20 itens
+[x] T24: Correção e ações no item
     ◦ Entregáveis: ações de refazer leitura, remover e tentar de novo; ResidentPicker com busca para escolher o morador manualmente.
     ◦ Validações:
-        [ ] Item sem correspondência pode ser associado manualmente
-        [ ] Item com erro pode ser lido de novo ou removido
-        [ ] A busca encontra por nome, bloco e apartamento
-[ ] T25: Resumo do lote
+        [x] Item sem correspondência pode ser associado manualmente
+        [x] Item com erro pode ser lido de novo ou removido
+        [x] A busca encontra por nome, bloco e apartamento
+[x] T25: Resumo do lote
     ◦ Entregáveis: tela /portaria/receber/resumo com BatchSummary (total de pacotes lidos) e ResidentGroupList (agrupado por morador), com itens problemáticos em destaque.
     ◦ Validações:
-        [ ] A quantidade total confere com os pacotes fotografados
-        [ ] A lista por morador soma o mesmo total
-        [ ] O botão de confirmar fica bloqueado enquanto houver item sem morador
-[ ] T26: Confirmação do lote
+        [x] A quantidade total confere com os pacotes fotografados
+        [x] A lista por morador soma o mesmo total
+        [x] O botão de confirmar fica bloqueado enquanto houver item sem morador
+[x] T26: Confirmação do lote
     ◦ Entregáveis: ação que cria as encomendas com status pendente, registra data e hora de recebimento e encerra o lote.
     ◦ Validações:
-        [ ] Antes de confirmar, nenhuma encomenda nem notificação é criada
-        [ ] Depois de confirmar, as encomendas aparecem como pendente para os moradores certos
-        [ ] O lote é limpo e libera as fotos da memória
+        [x] Antes de confirmar, nenhuma encomenda nem notificação é criada
+        [x] Depois de confirmar, as encomendas aparecem como pendente para os moradores certos
+        [x] O lote é limpo e libera as fotos da memória
 Fase 4: Notificações e entrega (T27 a T32)
 [ ] T27: Serviço de notificações
     ◦ Entregáveis: notificationService e fatia notifications; uma notificação agrupada por morador, disparada na confirmação do lote (T26).

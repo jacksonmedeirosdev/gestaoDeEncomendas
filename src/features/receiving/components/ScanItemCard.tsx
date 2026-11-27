@@ -27,11 +27,18 @@ export function ScanItemCard({
   return (
     <article className="space-y-3 rounded-xl border border-spidey-mist bg-surface p-4">
       <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
-        <img
-          src={item.labelImage}
-          alt="Miniatura da etiqueta"
-          className="h-28 w-full rounded-lg object-contain bg-background"
-        />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-1">
+          <img
+            src={item.labelImage}
+            alt="Miniatura da etiqueta"
+            className="h-28 w-full rounded-lg object-contain bg-background"
+          />
+          <img
+            src={item.packageImage}
+            alt="Miniatura do pacote"
+            className="h-28 w-full rounded-lg object-contain bg-background"
+          />
+        </div>
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <StatusBadge status={item.status} />

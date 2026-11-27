@@ -7,6 +7,7 @@ import { AppError } from './errors/AppError'
 import { ProtectedRoute } from './features/auth/components/ProtectedRoute'
 import { useAuth } from './features/auth/hooks/useAuth'
 import { ReceivePackagesPage } from './app/ReceivePackagesPage'
+import { BatchSummaryPage } from './app/BatchSummaryPage'
 
 function ErrorTestPage(): never {
   throw new AppError('OCR_FAILED', 'Falha simulada da página de teste', {
@@ -53,14 +54,7 @@ function App() {
           />
           <Route
             path="/portaria/receber/resumo"
-            element={
-              <PlaceholderPage
-                title="Resumo do lote"
-                description="Revise os pacotes antes da confirmação."
-                emptyTitle="Nenhum item no lote"
-                emptyDescription="Volte para a captura para adicionar pacotes."
-              />
-            }
+            element={<BatchSummaryPage />}
           />
           <Route
             path="/portaria/pendentes"

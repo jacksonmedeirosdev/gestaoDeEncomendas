@@ -5,14 +5,18 @@ import { PackageCaptureStepper } from '../features/receiving/components/PackageC
 import { ScanQueueList } from '../features/receiving/components/ScanQueueList'
 import { useScanQueue } from '../features/receiving/hooks/useScanQueue'
 import { useAppStore } from '../store/appStore'
+import { useNavigate } from 'react-router-dom'
+import { Button } from '../components/ui/Button'
 
 export function ReceivePackagesPage() {
+  const navigate = useNavigate()
   const batch = useAppStore((state) => state.batch)
   const residents = useAppStore((state) => state.residents)
   const startBatch = useAppStore((state) => state.startBatch)
   const removeScanItem = useAppStore((state) => state.removeScanItem)
   const updateScanItem = useAppStore((state) => state.updateScanItem)
-  const { retry, enqueue } = useScanQueue(3)
+  const setBatchStatus = useAppStore((state) => state.setBatchStatus)
+  const { retry, cancel, enqueue } = useScanQueue(3)
 
   useEffect(() => {
     if (batch.status === 'confirmado' || batch.items.length === 0) {
@@ -25,7 +29,20 @@ export function ReceivePackagesPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]">
         <PackageCaptureStepper />
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-text">Fila em tempo real ({batch.items.length})</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-text">Fila em tempo real ({batch.items.length})</h2>
+            {batch.items.length > 0 && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setBatchStatus('revisando')
+                  navigate('/portaria/receber/resumo')
+                }}
+              >
+                Ver resumo
+              </Button>
+            )}
+          </div>
           {batch.items.length === 0 ? (
             <EmptyState
               title="Nenhum pacote na fila"
@@ -36,7 +53,10 @@ export function ReceivePackagesPage() {
               items={batch.items}
               residents={residents}
               onRetry={(item) => retry(item)}
-              onRemove={(itemId) => removeScanItem(itemId)}
+              onRemove={(itemId) => {
+                cancel(itemId)
+                removeScanItem(itemId)
+              }}
               onResidentChange={(itemId, residentId) => updateScanItem(itemId, { residentIdSelecionado: residentId })}
               onReread={(item) => {
                 updateScanItem(item.id, { status: 'na_fila', retryCount: 0, errorMessage: undefined })

@@ -58,6 +58,16 @@ describe('appStore', () => {
     expect(packages).toHaveLength(2)
     expect(useAppStore.getState().notifications).toHaveLength(1)
     expect(useAppStore.getState().notifications[0].mensagem).toContain('2')
+    expect(useAppStore.getState().batch.items).toHaveLength(0)
+  })
+
+  it('não confirma lote com item sem morador', () => {
+    useAppStore.getState().startBatch('batch-incompleto')
+    useAppStore.getState().addScanItem(scanItem('1'))
+
+    expect(useAppStore.getState().confirmBatch()).toEqual([])
+    expect(useAppStore.getState().packages).toHaveLength(0)
+    expect(useAppStore.getState().notifications).toHaveLength(0)
   })
 
   it('atualiza o status de um item pelo callback da fila', () => {

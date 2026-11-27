@@ -94,7 +94,16 @@ export function PackageCaptureStepper() {
               <div className="flex flex-wrap gap-2">
                 <Button onClick={sendToQueue} loading={processing}>Enviar para a fila</Button>
                 <Button variant="secondary" onClick={() => setPackageImage(null)}>Refazer foto do pacote</Button>
-                <Button variant="secondary" onClick={() => setStep('etiqueta')}>Refazer etiqueta</Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setLabelImage(null)
+                    setPackageImage(null)
+                    setStep('etiqueta')
+                  }}
+                >
+                  Refazer etiqueta
+                </Button>
               </div>
             </div>
           )}

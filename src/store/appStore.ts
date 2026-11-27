@@ -85,6 +85,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
       (item) => item.residentIdSelecionado,
     )
     if (
+      state.batch.items.length === 0 ||
       state.batch.status === 'confirmado' ||
       associatedItems.length !== state.batch.items.length
     ) {
@@ -134,7 +135,12 @@ export const useAppStore = create<AppStore>((set, get) => ({
     set((current) => ({
       packages: [...current.packages, ...newPackages],
       notifications: [...current.notifications, ...notifications],
-      batch: { ...current.batch, status: 'confirmado' },
+      batch: {
+        id: `batch-${Date.now()}`,
+        items: [],
+        status: 'confirmado',
+        createdAt: new Date().toISOString(),
+      },
     }))
     return newPackages
   },
