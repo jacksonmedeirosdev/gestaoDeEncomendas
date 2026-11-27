@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest'
+import { parseLabel } from './parseLabel'
+
+describe('parseLabel', () => {
+  it.each([
+    ['Destinatário: Ana Souza\nBloco A\nApartamento 101\nCEP 01001-000', 'Ana Souza', 'A', '101'],
+    ['Remetente Marcos Lima\nPARA: Érica Almeida\nBloco B - 202', 'Érica Almeida', 'B', '202'],
+    ['Destinatario: Bruno Oliveira | Apto 102 | Bloco A', 'Bruno Oliveira', 'A', '102'],
+    ['PARA\nPaula Nogueira\nApartamento: 302\nBloco C', 'Paula Nogueira', 'C', '302'],
+    ['Destinatário Rafael Costa\nBloco C\nApto. 303\nCorreios BR123456789BR', 'Rafael Costa', 'C', '303'],
+  ])('extrai os dados do destinatário em %s', (text, nome, bloco, apartamento) => {
+    const result = parseLabel(text)
+    expect(result.nome).toBe(nome)
+    expect(result.bloco).toBe(bloco)
+    expect(result.apartamento).toBe(apartamento)
+  })
+
+  it('ignora dados úteis do remetente', () => {
+    const result = parseLabel('Remetente: Ana Souza\nDestinatário: Sônia Ribeiro\nBloco D\nApartamento 401')
+    expect(result.nome).toContain('Sônia Ribeiro')
+  })
+
+  it('retorna objeto vazio sem dados úteis', () => {
+    expect(parseLabel('nota sem endereço')).toEqual({})
+  })
+})
