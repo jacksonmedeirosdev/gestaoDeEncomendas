@@ -31,7 +31,11 @@ export class ErrorBoundary extends Component<
 
   componentDidCatch(error: unknown, errorInfo: ErrorInfo): void {
     logger.error(error)
-    console.error('[DETALHE DE RENDERIZAÇÃO]', errorInfo.componentStack)
+    logger.error(
+      new AppError('UNKNOWN_ERROR', errorInfo.componentStack ?? 'Sem stack disponível', {
+        operacao: 'renderização',
+      }),
+    )
   }
 
   render() {

@@ -55,7 +55,6 @@ export default async function handler(request: Request): Promise<Response> {
   } catch (error) {
     const message = (error instanceof Error ? error.message : 'Falha no provedor')
       .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[REDACTED]')
-    console.error('[LABEL_READER_API_FAILED]', message)
     if (message.includes('429') || message.toLowerCase().includes('rate')) {
       return new Response(JSON.stringify({ message: 'Limite excedido' }), {
         status: 429,

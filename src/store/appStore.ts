@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { seedResidents, seedUsers } from '../data/seed'
+import { createGroupedNotifications } from '../features/notifications/services/notificationService'
 import type {
   AppNotification,
   Package,
@@ -27,6 +28,11 @@ interface AppStore {
   setBatchStatus: (status: ReceiveBatch['status']) => void
   confirmBatch: () => Package[]
   markNotificationRead: (notificationId: string) => void
+  deliverPackages: (
+    packageIds: string[],
+    deliveredTo?: string,
+  ) => Package[]
+  setPickupOnTheWay: (packageIds: string[], onTheWay: boolean) => void
   resetStore: () => void
 }
 
@@ -106,31 +112,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
       batchId: state.batch.id,
     }))
 
-    const grouped = newPackages.reduce<Record<string, string[]>>(
-      (result, packageItem) => {
-        result[packageItem.residentId] ??= []
-        result[packageItem.residentId].push(packageItem.id)
-        return result
-      },
-      {},
-    )
-    const notifications: AppNotification[] = Object.entries(grouped).map(
-      ([residentId, packageIds]) => {
-        const count = packageIds.length
-        return {
-          id: `notification-${residentId}-${Date.now()}`,
-          residentId,
-          tipo: 'encomenda_recebida',
-          mensagem:
-            count === 1
-              ? 'Chegou 1 encomenda para você na portaria'
-              : `Você tem ${count} encomendas aguardando na portaria`,
-          packageIds,
-          createdAt: receivedAt,
-          read: false,
-        }
-      },
-    )
+    const notifications: AppNotification[] =
+      createGroupedNotifications(newPackages, receivedAt)
 
     set((current) => ({
       packages: [...current.packages, ...newPackages],
@@ -152,6 +135,51 @@ export const useAppStore = create<AppStore>((set, get) => ({
           : notification,
       ),
     })),
+  deliverPackages: (packageIds, deliveredTo) => {
+    const state = get()
+    const selected = new Set(packageIds)
+    const deliveredAt = new Date().toISOString()
+    const deliveredPackages = state.packages
+      .filter(
+        (packageItem) =>
+          selected.has(packageItem.id) && packageItem.status === 'pendente',
+      )
+      .map((packageItem) => ({
+        ...packageItem,
+        status: 'entregue' as const,
+        deliveredAt,
+        deliveredTo: deliveredTo?.trim() || undefined,
+        pickupOnTheWay: false,
+      }))
+
+    if (deliveredPackages.length === 0) return []
+
+    set((current) => ({
+      packages: current.packages.map((packageItem) =>
+        selected.has(packageItem.id) && packageItem.status === 'pendente'
+          ? {
+              ...packageItem,
+              status: 'entregue',
+              deliveredAt,
+              deliveredTo: deliveredTo?.trim() || undefined,
+              pickupOnTheWay: false,
+            }
+          : packageItem,
+      ),
+    }))
+    return deliveredPackages
+  },
+  setPickupOnTheWay: (packageIds, onTheWay) =>
+    set((state) => {
+      const selected = new Set(packageIds)
+      return {
+        packages: state.packages.map((packageItem) =>
+          selected.has(packageItem.id)
+            ? { ...packageItem, pickupOnTheWay: onTheWay }
+            : packageItem,
+        ),
+      }
+    }),
   resetStore: () =>
     set({
       currentUser: null,

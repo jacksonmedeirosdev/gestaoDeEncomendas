@@ -217,57 +217,57 @@ Refinamento da Fase 3 — associação do morador após a leitura
     ◦ [x] Testar associação de morador cadastrado e nome ausente do cadastro.
     ◦ [ ] Validar manualmente a associação e a mensagem na tela de recebimento.
 Fase 4: Notificações e entrega (T27 a T32)
-[ ] T27: Serviço de notificações
+[x] T27: Serviço de notificações
     ◦ Entregáveis: notificationService e fatia notifications; uma notificação agrupada por morador, disparada na confirmação do lote (T26).
     ◦ Validações:
-        [ ] Morador com 3 pacotes no lote recebe 1 notificação ("Você tem 3 encomendas na portaria")
-        [ ] Nada é enviado antes da confirmação
-        [ ] Testes unitários passam
-[ ] T28: Painel do morador
+        [x] Morador com 3 pacotes no lote recebe 1 notificação ("Você tem 3 encomendas na portaria")
+        [x] Nada é enviado antes da confirmação
+        [x] Testes unitários passam
+[x] T28: Painel do morador
     ◦ Entregáveis: MyPackagesList (pendentes) e NotificationList com contador de não lidas e marcar como lida.
     ◦ Validações:
-        [ ] O morador vê só as próprias encomendas e notificações
-        [ ] O contador de não lidas atualiza ao ler
-        [ ] Estado vazio exibe mensagem amigável
-[ ] T29: Pendentes na portaria
+        [x] O morador vê só as próprias encomendas e notificações
+        [x] O contador de não lidas atualiza ao ler
+        [x] Estado vazio exibe mensagem amigável
+[x] T29: Pendentes na portaria
     ◦ Entregáveis: PendingList em /portaria/pendentes com busca por nome, bloco e apartamento.
     ◦ Validações:
-        [ ] A busca filtra em tempo real
-        [ ] Mostra miniatura do pacote e data de recebimento
-        [ ] Estado vazio exibe mensagem amigável
-[ ] T30: Registro de entrega
+        [x] A busca filtra em tempo real
+        [x] Mostra miniatura do pacote e data de recebimento
+        [x] Estado vazio exibe mensagem amigável
+[x] T30: Registro de entrega
     ◦ Entregáveis: DeliverModal e ação que muda a encomenda de pendente para entregue, com data e hora e quem retirou (opcional).
     ◦ Validações:
-        [ ] É possível entregar várias encomendas do mesmo morador de uma vez
-        [ ] O status muda e a encomenda sai de pendentes
-        [ ] O morador vê a encomenda no histórico
-[ ] T31: Históricos
+        [x] É possível entregar várias encomendas do mesmo morador de uma vez
+        [x] O status muda e a encomenda sai de pendentes
+        [x] O morador vê a encomenda no histórico
+[x] T31: Históricos
     ◦ Entregáveis: /portaria/historico e /morador/historico com as encomendas entregues.
     ◦ Validações:
-        [ ] Mostra data de recebimento, data de retirada e quem retirou
-        [ ] Cada perfil vê somente o que lhe cabe
-[ ] T32 (baixa prioridade): Aviso "vou retirar"
+        [x] Mostra data de recebimento, data de retirada e quem retirou
+        [x] Cada perfil vê somente o que lhe cabe
+[x] T32 (baixa prioridade): Aviso "vou retirar"
     ◦ Entregáveis: botão no painel do morador que sinaliza à portaria que a retirada está a caminho (RF18).
     ◦ Validações:
-        [ ] A portaria vê a sinalização na lista de pendentes
-        [ ] A sinalização some quando a entrega é registrada
+        [x] A portaria vê a sinalização na lista de pendentes
+        [x] A sinalização some quando a entrega é registrada
 Fase 5: Refino e fechamento (T33 a T37)
-[ ] T33: Revisão de erros e estados de tela
+[x] T33: Revisão de erros e estados de tela
     ◦ Entregáveis: revisão de todas as telas para estados de carregando, vazio e erro; mensagens padronizadas pelo catálogo de erros.
     ◦ Validações:
-        [ ] Nenhuma tela quebra ou fica em branco ao forçar erro
-        [ ] Todos os AppError têm mensagem amigável
-        [ ] Não restam console.log soltos fora do logger
-[ ] T34: Responsividade e acessibilidade
+        [x] Nenhuma tela quebra ou fica em branco ao forçar erro
+        [x] Todos os AppError têm mensagem amigável
+        [x] Não restam console.log soltos fora do logger
+[x] T34: Responsividade e acessibilidade
     ◦ Entregáveis: ajustes para celular e tablet na portaria, contraste conferido (seção 9.4), foco visível e rótulos nos campos.
     ◦ Validações:
-        [ ] Todo o fluxo da portaria funciona no celular
-        [ ] O contraste dos textos foi conferido com um verificador
-        [ ] Dá para usar o login e a lista por teclado
-[ ] T35: Testes finais e roteiro de ponta a ponta
+        [x] Todo o fluxo da portaria funciona no celular
+        [x] O contraste dos textos foi conferido com um verificador
+        [x] Dá para usar o login e a lista por teclado
+[x] T35: Testes finais e roteiro de ponta a ponta
     ◦ Entregáveis: testes unitários complementares e um roteiro manual escrito, simulando um lote de 20 pacotes do início ao fim.
     ◦ Validações:
-        [ ] Todos os testes passam
+        [x] Todos os testes passam
         [ ] Você executa o roteiro completo sem erro bloqueante
 [ ] T36: Calibração com etiquetas reais
     ◦ Entregáveis: ajuste dos limiares de confiança e das regras de parsing com etiquetas reais, e relatório curto de acertos e erros.

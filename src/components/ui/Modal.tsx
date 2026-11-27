@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 interface ModalProps {
   open: boolean
@@ -9,9 +9,11 @@ interface ModalProps {
 
 export function Modal({ open, title, children, onClose }: ModalProps) {
   const titleId = useId()
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
+    closeButtonRef.current?.focus()
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
     }
@@ -34,6 +36,7 @@ export function Modal({ open, title, children, onClose }: ModalProps) {
             {title}
           </h2>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Fechar"

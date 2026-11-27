@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../../components/ui/Button'
+import { AppError } from '../../../errors/AppError'
 import { useAppStore } from '../../../store/appStore'
 import type { ScanItem } from '../../../types'
 import { useScanQueue } from '../hooks/useScanQueue'
@@ -11,6 +12,7 @@ export function PackageCaptureStepper() {
   const [labelImage, setLabelImage] = useState<string | null>(null)
   const [packageImage, setPackageImage] = useState<string | null>(null)
   const [processing, setProcessing] = useState(false)
+  const [processingError, setProcessingError] = useState<string | null>(null)
   const startBatch = useAppStore((state) => state.startBatch)
   const addScanItem = useAppStore((state) => state.addScanItem)
   const batch = useAppStore((state) => state.batch)
@@ -23,9 +25,16 @@ export function PackageCaptureStepper() {
 
   const handleLabel = async (file: File) => {
     setProcessing(true)
+    setProcessingError(null)
     try {
       setLabelImage(await toPreprocessedDataUrl(file))
       setStep('pacote')
+    } catch (error) {
+      setProcessingError(
+        error instanceof AppError
+          ? error.userMessage
+          : 'Não foi possível processar a foto da etiqueta.',
+      )
     } finally {
       setProcessing(false)
     }
@@ -33,8 +42,15 @@ export function PackageCaptureStepper() {
 
   const handlePackage = async (file: File) => {
     setProcessing(true)
+    setProcessingError(null)
     try {
       setPackageImage(await toPreprocessedDataUrl(file))
+    } catch (error) {
+      setProcessingError(
+        error instanceof AppError
+          ? error.userMessage
+          : 'Não foi possível processar a foto do pacote.',
+      )
     } finally {
       setProcessing(false)
     }
@@ -43,6 +59,7 @@ export function PackageCaptureStepper() {
   const reset = () => {
     setLabelImage(null)
     setPackageImage(null)
+    setProcessingError(null)
     setStep('etiqueta')
   }
 
@@ -66,6 +83,11 @@ export function PackageCaptureStepper() {
 
   return (
     <section className="space-y-4 rounded-xl border border-spidey-mist bg-surface p-4">
+      {processingError && (
+        <p role="alert" className="rounded-lg border border-status-error bg-background p-3 text-sm font-semibold text-status-error">
+          {processingError}
+        </p>
+      )}
       <div className="flex items-center gap-3">
         <span className={`rounded-full px-3 py-1 text-sm font-semibold ${step === 'etiqueta' ? 'bg-primary text-white' : 'bg-status-queued text-text'}`}>1. Etiqueta</span>
         <span className={`rounded-full px-3 py-1 text-sm font-semibold ${step === 'pacote' ? 'bg-primary text-white' : 'bg-status-queued text-text'}`}>2. Pacote</span>

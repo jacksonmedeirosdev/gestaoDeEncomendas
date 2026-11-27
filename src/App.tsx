@@ -8,6 +8,10 @@ import { ProtectedRoute } from './features/auth/components/ProtectedRoute'
 import { useAuth } from './features/auth/hooks/useAuth'
 import { ReceivePackagesPage } from './app/ReceivePackagesPage'
 import { BatchSummaryPage } from './app/BatchSummaryPage'
+import { PendingPackagesPage } from './app/PendingPackagesPage'
+import { ResidentPackagesPage } from './app/ResidentPackagesPage'
+import { ResidentNotificationsPage } from './app/ResidentNotificationsPage'
+import { HistoryPage } from './app/HistoryPage'
 
 function ErrorTestPage(): never {
   throw new AppError('OCR_FAILED', 'Falha simulada da página de teste', {
@@ -58,25 +62,11 @@ function App() {
           />
           <Route
             path="/portaria/pendentes"
-            element={
-              <PlaceholderPage
-                title="Encomendas pendentes"
-                description="Consulte os pacotes aguardando retirada."
-                emptyTitle="Nenhuma encomenda pendente"
-                emptyDescription="Os pacotes confirmados aparecerão aqui."
-              />
-            }
+            element={<PendingPackagesPage />}
           />
           <Route
             path="/portaria/historico"
-            element={
-              <PlaceholderPage
-                title="Histórico da portaria"
-                description="Encomendas entregues e retiradas."
-                emptyTitle="Nenhuma entrega registrada"
-                emptyDescription="As retiradas confirmadas aparecerão neste histórico."
-              />
-            }
+            element={<HistoryPage role="portaria" />}
           />
         </Route>
       </Route>
@@ -85,36 +75,15 @@ function App() {
         <Route element={<ProfileLayout role="morador" />}>
           <Route
             path="/morador"
-            element={
-              <PlaceholderPage
-                title="Minhas encomendas"
-                description="Pacotes aguardando retirada na portaria."
-                emptyTitle="Nenhuma encomenda pendente"
-                emptyDescription="Quando uma encomenda chegar, ela aparecerá aqui."
-              />
-            }
+            element={<ResidentPackagesPage />}
           />
           <Route
             path="/morador/notificacoes"
-            element={
-              <PlaceholderPage
-                title="Notificações"
-                description="Avisos sobre encomendas recebidas."
-                emptyTitle="Nenhuma notificação"
-                emptyDescription="Novos avisos aparecerão nesta tela."
-              />
-            }
+            element={<ResidentNotificationsPage />}
           />
           <Route
             path="/morador/historico"
-            element={
-              <PlaceholderPage
-                title="Histórico"
-                description="Encomendas retiradas anteriormente."
-                emptyTitle="Nenhuma encomenda retirada"
-                emptyDescription="As retiradas aparecerão neste histórico."
-              />
-            }
+            element={<HistoryPage role="morador" />}
           />
         </Route>
       </Route>

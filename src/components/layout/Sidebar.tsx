@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import type { UserRole } from '../../types'
+import { useAppStore } from '../../store/appStore'
 
 interface SidebarProps {
   role: UserRole
@@ -20,6 +21,16 @@ const menus: Record<UserRole, { to: string; label: string }[]> = {
 }
 
 export function Sidebar({ role }: SidebarProps) {
+  const unreadCount = useAppStore((state) =>
+    role === 'morador'
+      ? state.notifications.filter(
+          (notification) =>
+            notification.residentId === state.currentUser?.residentId &&
+            !notification.read,
+        ).length
+      : 0,
+  )
+
   return (
     <aside className="overflow-x-auto border-b border-spidey-mist bg-surface px-3 py-2 md:w-56 md:flex-none md:border-b-0 md:border-r md:px-4 md:py-6">
       <nav aria-label="Menu principal" className="flex gap-2 md:flex-col">
@@ -37,6 +48,14 @@ export function Sidebar({ role }: SidebarProps) {
             }
           >
             {item.label}
+            {item.to === '/morador/notificacoes' && unreadCount > 0 && (
+              <span
+                aria-label={`${unreadCount} notificações não lidas`}
+                className="ml-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1 text-xs text-spidey-white"
+              >
+                {unreadCount}
+              </span>
+            )}
           </NavLink>
         ))}
       </nav>

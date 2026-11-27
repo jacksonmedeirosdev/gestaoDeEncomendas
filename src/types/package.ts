@@ -13,4 +13,5 @@ export interface Package {
   deliveredAt?: string
   deliveredTo?: string
   batchId: string
+  pickupOnTheWay?: boolean
 }
