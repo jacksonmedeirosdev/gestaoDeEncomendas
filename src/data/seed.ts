@@ -9,10 +9,10 @@ export const seedUsers: User[] = [
   },
   {
     id: 'user-morador',
-    nome: 'Ana Souza',
+    nome: 'VANESSA CESARIO DE MEDEIROS',
     email: 'morador@teste.com',
     perfil: 'morador',
-    residentId: 'resident-1',
+    residentId: 'resident-4',
   },
 ]
 
