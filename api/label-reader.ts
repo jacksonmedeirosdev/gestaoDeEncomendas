@@ -1,5 +1,5 @@
 import { google } from '@ai-sdk/google'
-import { generateObject } from 'ai'
+import { generateText, Output } from 'ai'
 import { z } from 'zod'
 
 const resultSchema = z.object({
@@ -32,9 +32,9 @@ export async function POST(request: Request): Promise<Response> {
 
     const modelName =
       process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite'
-    const generated = await generateObject({
+    const generated = await generateText({
       model: google(modelName),
-      schema: resultSchema,
+      output: Output.object({ schema: resultSchema }),
       messages: [
         {
           role: 'user',
@@ -43,16 +43,21 @@ export async function POST(request: Request): Promise<Response> {
               type: 'text',
               text: 'Leia esta etiqueta e extraia somente o texto e os campos do destinatário. Ignore dados do remetente. Não tente associar o nome a um cadastro de moradores.',
             },
-            { type: 'image', image: body.image },
+            { type: 'file', mediaType: 'image/jpeg', data: body.image },
           ],
         },
       ],
     })
 
-    return new Response(JSON.stringify(generated.object), {
+    if (!generated.output) {
+      throw new Error('O modelo não retornou os campos extraídos')
+    }
+
+    return new Response(JSON.stringify(generated.output), {
       headers: { 'Content-Type': 'application/json' },
     })
   } catch (error) {
+    console.error('ERRO NO LABEL-READER:', error); 
     const message = (error instanceof Error ? error.message : 'Falha no provedor')
       .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[REDACTED]')
     if (message.includes('429') || message.toLowerCase().includes('rate')) {
