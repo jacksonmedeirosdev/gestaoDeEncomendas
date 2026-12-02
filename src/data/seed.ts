@@ -12,7 +12,7 @@ export const seedUsers: User[] = [
     nome: 'VANESSA CESARIO DE MEDEIROS',
     email: 'morador@teste.com',
     perfil: 'morador',
-    residentId: 'resident-4',
+    residentId: 'resident-1',
   },
 ]
 
@@ -23,7 +23,7 @@ export const seedResidents: Resident[] = [
     variacoesNome: ['Ana S.', 'A. Souza'],
     bloco: 'A',
     apartamento: '101',
-    telefoneFicticio: '(11) 90000-0001',
+    telefone: '(11) 90000-0001',
   },
   {
     id: 'resident-2',
@@ -31,7 +31,7 @@ export const seedResidents: Resident[] = [
     variacoesNome: ['Bruno O.', 'B. Oliveira'],
     bloco: 'A',
     apartamento: '102',
-    telefoneFicticio: '(11) 90000-0002',
+    telefone: '(11) 90000-0002',
   },
   {
     id: 'resident-3',
@@ -39,14 +39,15 @@ export const seedResidents: Resident[] = [
     variacoesNome: ['Carla D.'],
     bloco: 'A',
     apartamento: '103',
-    telefoneFicticio: '(11) 90000-0003',
+    telefone: '(11) 90000-0003',
   },
   {
     id: 'resident-4',
     nomeCompleto: 'VANESSA CESARIO DE MEDEIROS',
+    variacoesNome: ['VANESSA MEDEIROS', 'V. CESARIO'],
     bloco: 'B',
     apartamento: '604',
-    telefoneFicticio: '(11) 90000-0004',
+    telefone: '(11) 90000-0004',
   },
   {
     id: 'resident-5',
@@ -54,7 +55,7 @@ export const seedResidents: Resident[] = [
     variacoesNome: ['Erica Almeida', 'É. Almeida'],
     bloco: 'B',
     apartamento: '202',
-    telefoneFicticio: '(11) 90000-0005',
+    telefone: '(11) 90000-0005',
   },
   {
     id: 'resident-6',
@@ -62,7 +63,7 @@ export const seedResidents: Resident[] = [
     variacoesNome: ['Marcos L.', 'M. Lima'],
     bloco: 'B',
     apartamento: '203',
-    telefoneFicticio: '(11) 90000-0006',
+    telefone: '(11) 90000-0006',
   },
   {
     id: 'resident-7',
@@ -70,7 +71,7 @@ export const seedResidents: Resident[] = [
     variacoesNome: ['Marcos Lima Junior', 'Marcos L. Jr.'],
     bloco: 'C',
     apartamento: '301',
-    telefoneFicticio: '(11) 90000-0007',
+    telefone: '(11) 90000-0007',
   },
   {
     id: 'resident-8',
@@ -78,22 +79,22 @@ export const seedResidents: Resident[] = [
     variacoesNome: ['P. Nogueira'],
     bloco: 'C',
     apartamento: '302',
-    telefoneFicticio: '(11) 90000-0008',
+    telefone: '(11) 90000-0008',
   },
   {
     id: 'resident-9',
-    nomeCompleto: 'Rafael Costa',
-    variacoesNome: ['Rafa Costa'],
+    nomeCompleto: 'Jackson Douglas Galdino de Medeiros',
+    variacoesNome: ['Jackson Medeiros', 'J. Galdino'],
     bloco: 'C',
     apartamento: '303',
-    telefoneFicticio: '(11) 90000-0009',
+    telefone: '(11) 90000-0009',
   },
   {
     id: 'resident-10',
-    nomeCompleto: 'Sônia Ribeiro',
-    variacoesNome: ['Sonia Ribeiro', 'S. Ribeiro'],
+    nomeCompleto: 'Maria do Livramento Galdino dos Santos',
+    variacoesNome: ['Maria do Livramento', 'M. do Livramento', 'Menta'],
     bloco: 'D',
     apartamento: '401',
-    telefoneFicticio: '(11) 90000-0010',
+    telefone: '(11) 90000-0010',
   },
 ]
