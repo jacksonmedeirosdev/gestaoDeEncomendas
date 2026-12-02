@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import labelReaderHandler from './api/label-reader.js'
+import { POST as labelReaderHandler } from './api/label-reader.js'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 function localLabelReaderApi(): Plugin {

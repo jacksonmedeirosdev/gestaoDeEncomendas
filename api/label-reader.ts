@@ -16,7 +16,7 @@ const resultSchema = z.object({
   confidence: z.number().min(0).max(1),
 })
 
-export default async function handler(request: Request): Promise<Response> {
+export async function POST(request: Request): Promise<Response> {
   if (request.method !== 'POST') {
     return new Response('Método não permitido', { status: 405 })
   }
