@@ -23,3 +23,12 @@ export class AppError extends Error {
     this.context = context
   }
 }
+
+export function getErrorMessage(error: unknown): string {
+  if (error instanceof AppError) {
+    return error.technicalDetail
+      ? `${error.userMessage} Motivo: ${error.technicalDetail}`
+      : error.userMessage
+  }
+  return error instanceof Error ? error.message : 'Ocorreu um erro inesperado.'
+}

@@ -26,10 +26,21 @@ export class AiReader implements LabelReader {
         signal: controller.signal,
       })
       if (!response.ok) {
-        if (response.status === 429) {
-          throw new AppError('NETWORK_ERROR', 'Limite da camada gratuita atingido')
-        }
-        throw new AppError('OCR_FAILED', `Endpoint retornou ${response.status}`)
+        const body: unknown = await response.json().catch(() => null)
+        const serverMessage =
+          body &&
+          typeof body === 'object' &&
+          'message' in body &&
+          typeof body.message === 'string'
+            ? body.message.trim()
+            : ''
+        const detail = serverMessage
+          ? serverMessage
+          : `O serviço respondeu com o código HTTP ${response.status}.`
+        throw new AppError(
+          response.status === 429 ? 'NETWORK_ERROR' : 'OCR_FAILED',
+          detail,
+        )
       }
       const extracted = (await response.json()) as Pick<
         ScanResult,
@@ -51,9 +62,16 @@ export class AiReader implements LabelReader {
     } catch (error) {
       if (error instanceof AppError) throw error
       if (error instanceof DOMException && error.name === 'AbortError') {
-        throw new AppError('NETWORK_ERROR', 'Tempo limite ao consultar o leitor por IA')
+        throw new AppError(
+          'NETWORK_ERROR',
+          'Tempo limite ao consultar o leitor por IA',
+        )
       }
-      throw new AppError('NETWORK_ERROR', 'Falha de rede ao consultar o leitor por IA')
+      const detail = error instanceof Error ? ` ${error.message}` : ''
+      throw new AppError(
+        'NETWORK_ERROR',
+        `Falha de rede ao consultar o leitor por IA.${detail}`,
+      )
     } finally {
       clearTimeout(timeout)
     }

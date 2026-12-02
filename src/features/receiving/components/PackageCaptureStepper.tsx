@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../../components/ui/Button'
-import { AppError } from '../../../errors/AppError'
+import { getErrorMessage } from '../../../errors/AppError'
 import { useAppStore } from '../../../store/appStore'
 import type { ScanItem } from '../../../types'
 import { useScanQueue } from '../hooks/useScanQueue'
@@ -30,11 +30,7 @@ export function PackageCaptureStepper() {
       setLabelImage(await toPreprocessedDataUrl(file))
       setStep('pacote')
     } catch (error) {
-      setProcessingError(
-        error instanceof AppError
-          ? error.userMessage
-          : 'Não foi possível processar a foto da etiqueta.',
-      )
+      setProcessingError(getErrorMessage(error))
     } finally {
       setProcessing(false)
     }
@@ -46,11 +42,7 @@ export function PackageCaptureStepper() {
     try {
       setPackageImage(await toPreprocessedDataUrl(file))
     } catch (error) {
-      setProcessingError(
-        error instanceof AppError
-          ? error.userMessage
-          : 'Não foi possível processar a foto do pacote.',
-      )
+      setProcessingError(getErrorMessage(error))
     } finally {
       setProcessing(false)
     }
@@ -84,13 +76,27 @@ export function PackageCaptureStepper() {
   return (
     <section className="space-y-4 rounded-xl border border-spidey-mist bg-surface p-4">
       {processingError && (
-        <p role="alert" className="rounded-lg border border-status-error bg-background p-3 text-sm font-semibold text-status-error">
+        <p
+          role="alert"
+          className="rounded-lg border border-status-error bg-background p-3 text-sm font-semibold text-status-error"
+        >
           {processingError}
         </p>
       )}
-      <div className="flex items-center gap-3">
-        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${step === 'etiqueta' ? 'bg-primary text-white' : 'bg-status-queued text-text'}`}>1. Etiqueta</span>
-        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${step === 'pacote' ? 'bg-primary text-white' : 'bg-status-queued text-text'}`}>2. Pacote</span>
+      <div
+        className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3"
+        aria-label="Etapas da captura"
+      >
+        <span
+          className={`rounded-full px-3 py-1 text-sm font-semibold ${step === 'etiqueta' ? 'bg-primary text-white' : 'bg-status-queued text-text'}`}
+        >
+          1. Etiqueta
+        </span>
+        <span
+          className={`rounded-full px-3 py-1 text-sm font-semibold ${step === 'pacote' ? 'bg-primary text-white' : 'bg-status-queued text-text'}`}
+        >
+          2. Pacote
+        </span>
       </div>
 
       {step === 'etiqueta' ? (
@@ -101,7 +107,11 @@ export function PackageCaptureStepper() {
       ) : (
         <div className="space-y-4">
           {labelImage && (
-            <img src={labelImage} alt="Prévia da etiqueta" className="max-h-48 w-full rounded-lg object-contain bg-background" />
+            <img
+              src={labelImage}
+              alt="Prévia da etiqueta"
+              className="max-h-48 w-full rounded-lg object-contain bg-background"
+            />
           )}
           {!packageImage ? (
             <CameraCapture
@@ -110,10 +120,21 @@ export function PackageCaptureStepper() {
             />
           ) : (
             <div className="space-y-3">
-              <img src={packageImage} alt="Prévia do pacote" className="max-h-48 w-full rounded-lg object-contain bg-background" />
+              <img
+                src={packageImage}
+                alt="Prévia do pacote"
+                className="max-h-48 w-full rounded-lg object-contain bg-background"
+              />
               <div className="flex flex-wrap gap-2">
-                <Button onClick={sendToQueue} loading={processing}>Enviar para a fila</Button>
-                <Button variant="secondary" onClick={() => setPackageImage(null)}>Refazer foto do pacote</Button>
+                <Button onClick={sendToQueue} loading={processing}>
+                  Enviar para a fila
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => setPackageImage(null)}
+                >
+                  Refazer foto do pacote
+                </Button>
                 <Button
                   variant="secondary"
                   onClick={() => {
@@ -131,7 +152,9 @@ export function PackageCaptureStepper() {
       )}
 
       {batch.items.length > 0 && (
-        <Button variant="secondary" onClick={reset}>Cancelar este pacote</Button>
+        <Button variant="secondary" onClick={reset}>
+          Cancelar este pacote
+        </Button>
       )}
     </section>
   )

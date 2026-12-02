@@ -7,7 +7,10 @@ interface CameraCaptureProps {
   label?: string
 }
 
-export function CameraCapture({ onCapture, label = 'Fotografar etiqueta' }: CameraCaptureProps) {
+export function CameraCapture({
+  onCapture,
+  label = 'Fotografar etiqueta',
+}: CameraCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const { stream, error, start, stop, capture, preprocessFile } = useCamera()
   const [capturing, setCapturing] = useState(false)
@@ -29,9 +32,14 @@ export function CameraCapture({ onCapture, label = 'Fotografar etiqueta' }: Came
       const processed = await capture(videoRef.current)
       const response = await fetch(processed.dataUrl)
       const blob = await response.blob()
-      onCapture(new File([blob], `captura-${Date.now()}.jpg`, { type: 'image/jpeg' }))
+      onCapture(
+        new File([blob], `captura-${Date.now()}.jpg`, { type: 'image/jpeg' }),
+      )
     } catch (captureError) {
-      const message = captureError instanceof Error ? captureError.message : 'Não foi possível capturar.'
+      const message =
+        captureError instanceof Error
+          ? captureError.message
+          : 'Não foi possível capturar.'
       setCaptureError(message)
     } finally {
       setCapturing(false)
@@ -57,21 +65,54 @@ export function CameraCapture({ onCapture, label = 'Fotografar etiqueta' }: Came
   return (
     <div className="space-y-3">
       <p className="font-semibold text-text">{label}</p>
+      <p className="text-sm text-text">
+        Enquadre a etiqueta inteira, com o nome do destinatário e o endereço
+        visíveis.
+      </p>
       {stream ? (
-        <video ref={videoRef} autoPlay playsInline muted className="aspect-video w-full rounded-lg bg-black" />
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          className="mx-auto aspect-[3/4] max-h-[70dvh] w-full max-w-md rounded-lg bg-black object-contain"
+        />
       ) : (
-        <div className="rounded-lg border border-dashed border-spidey-mist p-4 text-center">
-          <Button variant="secondary" onClick={start}>Usar câmera traseira</Button>
+        <div className="mx-auto flex aspect-[3/4] w-full max-w-md items-center justify-center rounded-lg border border-dashed border-spidey-mist bg-background p-4 text-center">
+          <Button variant="secondary" onClick={start}>
+            Usar câmera traseira
+          </Button>
         </div>
       )}
-      {error && <p role="alert" className="text-sm text-status-error">{error}</p>}
-      {captureError && <p role="alert" className="text-sm text-status-error">{captureError}</p>}
-      <div className="flex flex-wrap gap-2">
-        {stream && <Button onClick={handleCapture} loading={capturing}>Capturar</Button>}
-        {stream && <Button variant="secondary" onClick={stop}>Cancelar câmera</Button>}
-        <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-secondary px-4 py-2 font-semibold text-secondary">
+      {error && (
+        <p role="alert" className="text-sm text-status-error">
+          {error}
+        </p>
+      )}
+      {captureError && (
+        <p role="alert" className="text-sm text-status-error">
+          {captureError}
+        </p>
+      )}
+      <div className="grid gap-2 sm:flex sm:flex-wrap">
+        {stream && (
+          <Button onClick={handleCapture} loading={capturing}>
+            Capturar
+          </Button>
+        )}
+        {stream && (
+          <Button variant="secondary" onClick={stop}>
+            Cancelar câmera
+          </Button>
+        )}
+        <label className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-secondary px-4 py-2 font-semibold text-secondary">
           Enviar arquivo
-          <input type="file" accept="image/*" className="sr-only" onChange={handleFile} />
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={handleFile}
+          />
         </label>
       </div>
     </div>

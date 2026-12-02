@@ -25,12 +25,17 @@ export function ReceivePackagesPage() {
   }, [batch.status, batch.items.length, startBatch])
 
   return (
-    <PageContainer title="Receber encomendas" description="Capture as etiquetas e os pacotes em lote.">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]">
+    <PageContainer
+      title="Receber encomendas"
+      description="Capture as etiquetas e os pacotes em lote."
+    >
+      <div className="mx-auto w-full max-w-3xl space-y-6">
         <PackageCaptureStepper />
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-text">Fila em tempo real ({batch.items.length})</h2>
+            <h2 className="text-lg font-bold text-text">
+              Fila em tempo real ({batch.items.length})
+            </h2>
             {batch.items.length > 0 && (
               <Button
                 variant="secondary"
@@ -57,9 +62,15 @@ export function ReceivePackagesPage() {
                 cancel(itemId)
                 removeScanItem(itemId)
               }}
-              onResidentChange={(itemId, residentId) => updateScanItem(itemId, { residentIdSelecionado: residentId })}
+              onResidentChange={(itemId, residentId) =>
+                updateScanItem(itemId, { residentIdSelecionado: residentId })
+              }
               onReread={(item) => {
-                updateScanItem(item.id, { status: 'na_fila', retryCount: 0, errorMessage: undefined })
+                updateScanItem(item.id, {
+                  status: 'na_fila',
+                  retryCount: 0,
+                  errorMessage: undefined,
+                })
                 enqueue(item)
               }}
             />

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAppStore } from '../../../store/appStore'
 import { logger } from '../../../errors/logger'
+import { getErrorMessage } from '../../../errors/AppError'
 import type { ScanItem } from '../../../types'
 import { TesseractReader } from '../services/tesseractReader'
 import { AiReader } from '../services/aiReader'
@@ -11,39 +12,39 @@ import { getScanItemStatus } from '../lib/scanStatus'
 export function useScanQueue(concurrency = 3) {
   const updateScanItem = useAppStore((state) => state.updateScanItem)
   const [queue] = useState(
-    () => new ScanQueue(
-      new FallbackReader(
-        new TesseractReader(),
-        new AiReader(),
-        0.6,
+    () =>
+      new ScanQueue(
+        new FallbackReader(new TesseractReader(), new AiReader(), 0.6),
+        concurrency,
+        {
+          onItemStart: (itemId) => {
+            updateScanItem(itemId, { status: 'lendo' })
+          },
+          onItemSuccess: (itemId, result) => {
+            updateScanItem(itemId, {
+              status: getScanItemStatus(result),
+              result,
+              residentIdSelecionado: result.residentIdSugerido,
+              errorMessage: undefined,
+            })
+          },
+          onItemError: (itemId, error) => {
+            logger.error(error)
+            updateScanItem(itemId, {
+              status: 'erro',
+              errorMessage: getErrorMessage(error),
+            })
+          },
+        },
       ),
-      concurrency,
-      {
-        onItemStart: (itemId) => {
-          updateScanItem(itemId, { status: 'lendo' })
-        },
-        onItemSuccess: (itemId, result) => {
-          updateScanItem(itemId, {
-            status: getScanItemStatus(result),
-            result,
-            residentIdSelecionado: result.residentIdSugerido,
-            errorMessage: undefined,
-          })
-        },
-        onItemError: (itemId, error) => {
-          logger.error(error)
-          updateScanItem(itemId, {
-            status: 'erro',
-            errorMessage: error.message,
-          })
-        },
-      },
-    ),
   )
 
-  useEffect(() => () => {
-    queue.cancelAll()
-  }, [queue])
+  useEffect(
+    () => () => {
+      queue.cancelAll()
+    },
+    [queue],
+  )
 
   const enqueue = (item: ScanItem) => {
     const queueItem: QueueItem = {
