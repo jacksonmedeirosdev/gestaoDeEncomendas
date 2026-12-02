@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { seedUsers } from '../data/seed'
-import type { ScanItem } from '../types'
+import { seedResidents, seedUsers } from '../data/seed'
+import type { Resident, ScanItem } from '../types'
 import { useAppStore } from './appStore'
 
 const scanItem = (id: string, residentIdSelecionado?: string): ScanItem => ({
@@ -34,6 +34,34 @@ describe('appStore', () => {
     expect(useAppStore.getState().currentUser?.perfil).toBe('portaria')
     useAppStore.getState().logout()
     expect(useAppStore.getState().currentUser).toBeNull()
+  })
+
+  it('cadastra moradores sem substituir os registros existentes', () => {
+    const resident: Resident = {
+      id: 'resident-new',
+      nomeCompleto: 'Novo Morador',
+      variacoesNome: ['N. Morador'],
+      bloco: 'E',
+      apartamento: '501',
+      telefone: '(11) 90000-0011',
+    }
+
+    expect(useAppStore.getState().addResident(resident)).toBe(true)
+    expect(useAppStore.getState().residents).toHaveLength(seedResidents.length + 1)
+    expect(useAppStore.getState().residents.at(-1)).toEqual(resident)
+  })
+
+  it('impede o cadastro de identificador duplicado', () => {
+    const resident: Resident = {
+      id: 'resident-1',
+      nomeCompleto: 'Duplicado',
+      bloco: 'A',
+      apartamento: '999',
+      telefone: '(11) 90000-9999',
+    }
+
+    expect(useAppStore.getState().addResident(resident)).toBe(false)
+    expect(useAppStore.getState().residents).toHaveLength(seedResidents.length)
   })
 
   it('adiciona, atualiza e remove itens do lote', () => {

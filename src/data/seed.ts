@@ -44,7 +44,7 @@ export const seedResidents: Resident[] = [
   {
     id: 'resident-4',
     nomeCompleto: 'VANESSA CESARIO DE MEDEIROS',
-    variacoesNome: ['VANESSA MEDEIROS', 'V. CESARIO'],
+    variacoesNome: ['VANESSA MEDEIROS', 'V. CESARIO', 'V. DE MEDEIROS'],
     bloco: 'B',
     apartamento: '604',
     telefone: '(11) 90000-0004',

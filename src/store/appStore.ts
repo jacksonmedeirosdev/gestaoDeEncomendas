@@ -21,6 +21,7 @@ interface AppStore {
   login: (user: User) => void
   logout: () => void
   setResidents: (residents: Resident[]) => void
+  addResident: (resident: Resident) => boolean
   startBatch: (batchId?: string) => void
   addScanItem: (item: ScanItem) => void
   updateScanItem: (itemId: string, changes: Partial<ScanItem>) => void
@@ -54,6 +55,13 @@ export const useAppStore = create<AppStore>((set, get) => ({
   login: (user) => set({ currentUser: user }),
   logout: () => set({ currentUser: null }),
   setResidents: (residents) => set({ residents }),
+  addResident: (resident) => {
+    if (get().residents.some((existing) => existing.id === resident.id)) {
+      return false
+    }
+    set((state) => ({ residents: [...state.residents, resident] }))
+    return true
+  },
   startBatch: (batchId = `batch-${Date.now()}`) =>
     set({
       batch: {

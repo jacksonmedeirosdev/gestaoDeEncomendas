@@ -12,6 +12,7 @@ import { PendingPackagesPage } from './app/PendingPackagesPage'
 import { ResidentPackagesPage } from './app/ResidentPackagesPage'
 import { ResidentNotificationsPage } from './app/ResidentNotificationsPage'
 import { HistoryPage } from './app/HistoryPage'
+import { ResidentsPage } from './app/ResidentsPage'
 
 function ErrorTestPage(): never {
   throw new AppError('OCR_FAILED', 'Falha simulada da página de teste', {
@@ -63,6 +64,10 @@ function App() {
           <Route
             path="/portaria/pendentes"
             element={<PendingPackagesPage />}
+          />
+          <Route
+            path="/portaria/moradores"
+            element={<ResidentsPage />}
           />
           <Route
             path="/portaria/historico"

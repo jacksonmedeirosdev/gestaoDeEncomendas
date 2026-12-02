@@ -11,6 +11,7 @@ const menus: Record<UserRole, { to: string; label: string }[]> = {
     { to: '/portaria', label: 'Painel' },
     { to: '/portaria/receber', label: 'Receber' },
     { to: '/portaria/pendentes', label: 'Pendentes' },
+    { to: '/portaria/moradores', label: 'Moradores' },
     { to: '/portaria/historico', label: 'Histórico' },
   ],
   morador: [

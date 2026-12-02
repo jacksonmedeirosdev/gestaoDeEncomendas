@@ -41,7 +41,7 @@ describe('matchResident', () => {
         nomeCompleto: 'Ana Souza',
         torre: 'A',
         apartamento: '101',
-        telefoneFicticio: '(11) 90000-0001',
+        telefone: '(11) 90000-0001',
       },
     ]
     const match = matchResident(

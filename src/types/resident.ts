@@ -3,7 +3,7 @@ interface ResidentFields {
   nomeCompleto: string
   variacoesNome?: string[]
   apartamento: string
-  telefoneFicticio: string
+  telefone: string
 }
 
 export type Resident = ResidentFields & (
