@@ -97,4 +97,12 @@ export const seedResidents: Resident[] = [
     apartamento: '401',
     telefone: '(11) 90000-0010',
   },
+  {
+    id: 'resident-11',
+    nomeCompleto: 'VANESSA CESARIO DE MEDEIROS',
+    variacoesNome: ['VANESSA MEDEIROS', 'V. CESARIO', 'V. DE MEDEIROS'],
+    bloco: 'A',
+    apartamento: '601',
+    telefone: '(11) 90000-0120',
+  }
 ]
