@@ -1,6 +1,6 @@
 import { AppError } from '../../../errors/AppError'
 import { seedResidents } from '../../../data/seed'
-import type { ScanResult } from '../../../types'
+import type { Resident, ScanResult } from '../../../types'
 import { matchResident } from '../lib/matchResident'
 import { parseLabel } from '../lib/parseLabel'
 import type { LabelReader } from './labelReader'
@@ -8,10 +8,16 @@ import type { LabelReader } from './labelReader'
 export class AiReader implements LabelReader {
   private readonly endpoint: string
   private readonly timeoutMs: number
+  private readonly getResidents: () => Resident[]
 
-  constructor(endpoint = '/api/label-reader', timeoutMs = 15000) {
+  constructor(
+    endpoint = '/api/label-reader',
+    timeoutMs = 15000,
+    getResidents: () => Resident[] = () => seedResidents,
+  ) {
     this.endpoint = endpoint
     this.timeoutMs = timeoutMs
+    this.getResidents = getResidents
   }
 
   async read(labelImage: string): Promise<ScanResult> {
@@ -50,12 +56,13 @@ export class AiReader implements LabelReader {
         ...parseLabel(extracted.rawText),
         ...extracted.camposExtraidos,
       }
-      const match = matchResident(camposExtraidos, seedResidents)
+      const match = matchResident(camposExtraidos, this.getResidents())
 
       return {
         rawText: extracted.rawText,
         camposExtraidos,
         residentIdSugerido: match.residentIdSugerido,
+        enderecoCorrespondenteUnico: match.enderecoCorrespondenteUnico,
         confidence: Math.min(1, (extracted.confidence + match.confidence) / 2),
         candidatosAlternativos: match.candidatosAlternativos,
       }

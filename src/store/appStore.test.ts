@@ -26,7 +26,7 @@ describe('appStore', () => {
   it('carrega o seed ao abrir o app', () => {
     const state = useAppStore.getState()
     expect(state.users).toEqual(seedUsers)
-    expect(state.residents).toHaveLength(10)
+    expect(state.residents).toHaveLength(seedResidents.length)
   })
 
   it('atualiza o usuário autenticado e faz logout', () => {

@@ -25,4 +25,14 @@ describe('getScanItemStatus', () => {
       }),
     ).toBe('revisao')
   })
+
+  it('considera lido quando o nome e o endereço identificam um único morador', () => {
+    expect(
+      getScanItemStatus({
+        confidence: 0.6,
+        residentIdSugerido: 'resident-1',
+        enderecoCorrespondenteUnico: true,
+      }),
+    ).toBe('lido')
+  })
 })

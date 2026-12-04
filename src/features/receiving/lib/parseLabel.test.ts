@@ -35,6 +35,23 @@ describe('parseLabel', () => {
     expect(result.apartamento).toBe('202')
   })
 
+  it.each([
+    ['Destinatário: Ana Souza\nBC. A\nAPT 201', 'A', undefined, '201'],
+    ['Para: Ana Souza\nBlc A\nAP. 201', 'A', undefined, '201'],
+    ['Destinatário: Ana Souza\nTR B\nAPT. 202', undefined, 'B', '202'],
+    ['Para: Ana Souza\nB: A\nAP 203', 'A', undefined, '203'],
+    ['Para: Ana Souza\nB 205', 'B', undefined, '205'],
+    ['Para: Ana Souza\nT 204', undefined, 'T', '204'],
+  ])(
+    'reconhece abreviações de endereço em %s',
+    (text, bloco, torre, apartamento) => {
+      const result = parseLabel(text)
+      expect(result.bloco).toBe(bloco)
+      expect(result.torre).toBe(torre)
+      expect(result.apartamento).toBe(apartamento)
+    },
+  )
+
   it('retorna objeto vazio sem dados úteis', () => {
     expect(parseLabel('nota sem endereço')).toEqual({})
   })

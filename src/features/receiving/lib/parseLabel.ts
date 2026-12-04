@@ -25,19 +25,56 @@ export function parseLabel(rawText: string): ExtractedLabelFields {
 
   const fields: ExtractedLabelFields = {}
   const locationMatch = destinationText.match(
-    /\b(bloco|torre)\s*(?::|-)?\s*([A-ZÀ-ÖØ-Þ0-9]+)/i,
+    /\b(bloco|blc|blk|bc|torre|torr?|tr)\s*(?:[:.-]\s*)?([A-ZÀ-ÖØ-Þ0-9]+)/i,
   )
   if (locationMatch) {
     const locationValue = locationMatch[2].toUpperCase()
-    if (locationMatch[1].toLowerCase() === 'torre') {
+    if (
+      ['torre', 'torr', 'tor', 'tr'].includes(locationMatch[1].toLowerCase())
+    ) {
       fields.torre = locationValue
     } else {
       fields.bloco = locationValue
     }
+  } else {
+    const shortLocationMatch = destinationText.match(
+      /(?:^|\n)\s*([BT])\s*(?:(?:[:.-]\s*)|(?:\s+))(?:(\d{1,5})|([A-ZÀ-ÖØ-Þ]))\s*(?=$|\n)/im,
+    )
+    if (shortLocationMatch) {
+      const locationType = shortLocationMatch[1].toUpperCase()
+      if (locationType === 'T') {
+        fields.torre = locationType
+      } else {
+        fields.bloco = locationType
+      }
+
+      if (shortLocationMatch[2]) {
+        fields.apartamento = shortLocationMatch[2]
+      } else if (shortLocationMatch[3]) {
+        if (locationType === 'T') {
+          fields.torre = shortLocationMatch[3].toUpperCase()
+        } else {
+          fields.bloco = shortLocationMatch[3].toUpperCase()
+        }
+      }
+    } else {
+      const standaloneLocationMatch = destinationText.match(
+        /(?:^|\n)\s*([BT])\.?\s*(?=$|\n)/im,
+      )
+      if (standaloneLocationMatch?.[1].toUpperCase() === 'T') {
+        fields.torre = 'T'
+      } else if (standaloneLocationMatch) {
+        fields.bloco = 'B'
+      }
+    }
   }
 
-  const aptoMatch = destinationText.match(/\b(?:apartamento|apto\.?|apt\.?|ap\.?)\s*(?::|-)?\s*([0-9]{1,5})/i)
-  const inlineAptoMatch = destinationText.match(/\b(?:bloco|torre)\s*[A-Z0-9]+\s*[-]\s*(\d{1,5})/i)
+  const aptoMatch = destinationText.match(
+    /\b(?:apartamento|apto|apt|ap)\s*\.?\s*(?::|-)?\s*([0-9]{1,5})/i,
+  )
+  const inlineAptoMatch = destinationText.match(
+    /\b(?:bloco|blc|blk|bc|torre|torr?|tr)\s*[A-Z0-9]+\s*[-]\s*(\d{1,5})/i,
+  )
   if (aptoMatch) fields.apartamento = aptoMatch[1]
   else if (inlineAptoMatch) fields.apartamento = inlineAptoMatch[1]
 

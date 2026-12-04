@@ -29,6 +29,40 @@ describe('AiReader', () => {
     expect(result.confidence).toBeGreaterThanOrEqual(0.85)
   })
 
+  it('usa a lista atual de moradores fornecida ao leitor', async () => {
+    const resident = {
+      id: 'resident-dynamic',
+      nomeCompleto: 'Julia Alves',
+      bloco: 'Z',
+      apartamento: '901',
+      telefone: '(11) 90000-0901',
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              rawText: 'Destinatário: Julia Alves\nBloco Z\nApartamento 901',
+              camposExtraidos: {
+                nome: 'Julia Alves',
+                bloco: 'Z',
+                apartamento: '901',
+              },
+              confidence: 0.98,
+            }),
+            { status: 200 },
+          ),
+      ),
+    )
+
+    const result = await new AiReader('/api/teste', 15000, () => [
+      resident,
+    ]).read('imagem')
+
+    expect(result.residentIdSugerido).toBe('resident-dynamic')
+  })
+
   it('não associa automaticamente um nome ausente do cadastro', async () => {
     vi.stubGlobal(
       'fetch',

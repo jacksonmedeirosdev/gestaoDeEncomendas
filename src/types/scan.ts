@@ -25,6 +25,7 @@ export interface ScanResult {
   camposExtraidos: ExtractedLabelFields
   residentIdSugerido?: string
   confidence: number
+  enderecoCorrespondenteUnico?: boolean
   candidatosAlternativos: ResidentCandidate[]
 }
 

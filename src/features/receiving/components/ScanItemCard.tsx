@@ -1,7 +1,15 @@
+import { useState } from 'react'
 import { Button } from '../../../components/ui/Button'
+import { Modal } from '../../../components/ui/Modal'
 import { StatusBadge } from '../../../components/ui/StatusBadge'
 import { getResidentLocation, type Resident, type ScanItem } from '../../../types'
 import { ResidentPicker } from './ResidentPicker'
+
+interface ImagePreview {
+  src: string
+  title: string
+  alt: string
+}
 
 interface ScanItemCardProps {
   item: ScanItem
@@ -20,6 +28,7 @@ export function ScanItemCard({
   onResidentChange,
   onReread,
 }: ScanItemCardProps) {
+  const [imagePreview, setImagePreview] = useState<ImagePreview | null>(null)
   const suggested = residents.find(
     (resident) => resident.id === item.result?.residentIdSugerido,
   )
@@ -31,16 +40,42 @@ export function ScanItemCard({
     <article className="space-y-3 rounded-xl border border-spidey-mist bg-surface p-4">
       <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-1">
-          <img
-            src={item.labelImage}
-            alt="Miniatura da etiqueta"
-            className="h-28 w-full rounded-lg object-contain bg-background"
-          />
-          <img
-            src={item.packageImage}
-            alt="Miniatura do pacote"
-            className="h-28 w-full rounded-lg object-contain bg-background"
-          />
+          <button
+            type="button"
+            onClick={() =>
+              setImagePreview({
+                src: item.labelImage,
+                title: 'Foto da etiqueta',
+                alt: 'Foto ampliada da etiqueta',
+              })
+            }
+            aria-label="Ampliar foto da etiqueta"
+            className="cursor-zoom-in rounded-lg outline-none focus-visible:ring-4 focus-visible:ring-accent/40"
+          >
+            <img
+              src={item.labelImage}
+              alt="Miniatura da etiqueta"
+              className="h-28 w-full rounded-lg object-contain bg-background"
+            />
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setImagePreview({
+                src: item.packageImage,
+                title: 'Foto do pacote',
+                alt: 'Foto ampliada do pacote',
+              })
+            }
+            aria-label="Ampliar foto do pacote"
+            className="cursor-zoom-in rounded-lg outline-none focus-visible:ring-4 focus-visible:ring-accent/40"
+          >
+            <img
+              src={item.packageImage}
+              alt="Miniatura do pacote"
+              className="h-28 w-full rounded-lg object-contain bg-background"
+            />
+          </button>
         </div>
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -68,9 +103,10 @@ export function ScanItemCard({
         </div>
       </div>
 
-      {(item.status === 'revisao' || item.status === 'erro') && (
+      {(item.status === 'revisao' || item.status === 'erro') && !imagePreview && (
         <ResidentPicker
           residents={residents}
+          recognizedName={item.result?.camposExtraidos.nome}
           value={item.residentIdSelecionado}
           onChange={(residentId) => onResidentChange(item.id, residentId)}
         />
@@ -83,6 +119,34 @@ export function ScanItemCard({
         )}
         <Button variant="danger" onClick={() => onRemove(item.id)}>Remover</Button>
       </div>
+
+      {imagePreview && (
+        <Modal
+          open
+          title={imagePreview.title}
+          size="large"
+          onClose={() => setImagePreview(null)}
+        >
+          <div className="space-y-4">
+            <img
+              src={imagePreview.src}
+              alt={imagePreview.alt}
+              className="max-h-[55vh] w-full rounded-lg object-contain"
+            />
+            {(item.status === 'revisao' || item.status === 'erro') && (
+              <ResidentPicker
+                residents={residents}
+                recognizedName={item.result?.camposExtraidos.nome}
+                value={item.residentIdSelecionado}
+                onChange={(residentId) => {
+                  onResidentChange(item.id, residentId)
+                  setImagePreview(null)
+                }}
+              />
+            )}
+          </div>
+        </Modal>
+      )}
     </article>
   )
 }

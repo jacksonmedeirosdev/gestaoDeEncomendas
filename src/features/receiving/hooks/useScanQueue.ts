@@ -14,7 +14,15 @@ export function useScanQueue(concurrency = 3) {
   const [queue] = useState(
     () =>
       new ScanQueue(
-        new FallbackReader(new TesseractReader(), new AiReader(), 0.6),
+        new FallbackReader(
+          new TesseractReader(() => useAppStore.getState().residents),
+          new AiReader(
+            '/api/label-reader',
+            15000,
+            () => useAppStore.getState().residents,
+          ),
+          0.6,
+        ),
         concurrency,
         {
           onItemStart: (itemId) => {

@@ -5,9 +5,16 @@ interface ModalProps {
   title: string
   children: ReactNode
   onClose: () => void
+  size?: 'default' | 'large'
 }
 
-export function Modal({ open, title, children, onClose }: ModalProps) {
+export function Modal({
+  open,
+  title,
+  children,
+  onClose,
+  size = 'default',
+}: ModalProps) {
   const titleId = useId()
   const closeButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -29,7 +36,9 @@ export function Modal({ open, title, children, onClose }: ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-md rounded-xl bg-surface p-6 text-text shadow-xl"
+        className={`w-full rounded-xl bg-surface p-6 text-text shadow-xl ${
+          size === 'large' ? 'max-h-[90vh] max-w-6xl overflow-y-auto' : 'max-w-md'
+        }`}
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id={titleId} className="text-xl font-bold text-secondary">

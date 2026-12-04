@@ -18,7 +18,11 @@ export class FallbackReader implements LabelReader {
 
   async read(labelImage: string): Promise<ScanResult> {
     const localResult = await this.localReader.read(labelImage)
-    if (localResult.confidence >= this.confidenceThreshold) {
+    if (
+      localResult.residentIdSugerido &&
+      (localResult.enderecoCorrespondenteUnico ||
+        localResult.confidence >= this.confidenceThreshold)
+    ) {
       return localResult
     }
     return this.aiReader.read(labelImage)
